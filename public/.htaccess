@@ -1,14 +1,120 @@
+# ==============================================================================
+# Apache Configuration for Vite SPA on Shared Hosting (Hostinger/cPanel)
+# This file is automatically copied to dist/ during `npm run build`
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# MIME TYPE ENFORCEMENT - Fixes "text/plain" module loading errors
+# Critical for ES modules to load correctly on Apache
+# ------------------------------------------------------------------------------
+<IfModule mod_mime.c>
+  # JavaScript ES Modules - MUST be application/javascript
+  AddType application/javascript js mjs
+  
+  # CSS stylesheets
+  AddType text/css css
+  
+  # JSON data files
+  AddType application/json json
+  
+  # Web fonts
+  AddType font/woff woff
+  AddType font/woff2 woff2
+  AddType application/vnd.ms-fontobject eot
+  AddType font/ttf ttf
+  AddType font/otf otf
+  
+  # Images
+  AddType image/webp webp
+  AddType image/svg+xml svg svgz
+  
+  # Prevent MIME type sniffing (security + module loading fix)
+  <IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+  </IfModule>
+</IfModule>
+
+# ------------------------------------------------------------------------------
+# COMPRESSION - Reduce bandwidth usage
+# ------------------------------------------------------------------------------
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/json
+</IfModule>
+
+# ------------------------------------------------------------------------------
+# BROWSER CACHING - Improve performance for static assets
+# ------------------------------------------------------------------------------
+<IfModule mod_expires.c>
+  ExpiresActive On
+  
+  # Cache assets with hash in filename for 1 year (immutable)
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+  
+  # HTML should not be cached (SPA entry point)
+  ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
+
+# ------------------------------------------------------------------------------
+# SECURITY HEADERS
+# ------------------------------------------------------------------------------
+<IfModule mod_headers.c>
+  # Prevent clickjacking
+  Header set X-Frame-Options "SAMEORIGIN"
+  
+  # XSS protection
+  Header set X-XSS-Protection "1; mode=block"
+  
+  # Referrer policy
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# ------------------------------------------------------------------------------
+# PHP SECURITY - Prevent execution in upload directories
+# ------------------------------------------------------------------------------
 <IfModule mod_rewrite.c>
   RewriteEngine On
   
-  # Prevent PHP execution in uploads directory
-  RewriteCond %{REQUEST_URI} ^/uploads/
-  RewriteRule \.(?:php[345]?|phtml|phar|shtml)$ - [NC,F,L]
+  # Block PHP execution in uploads directory
+  RewriteCond %{REQUEST_URI} ^/uploads/ [NC]
+  RewriteRule \.(?:php[345]?|phtml|phar|shtml)$ - [F,L]
+</IfModule>
+
+# ------------------------------------------------------------------------------
+# SPA ROUTING - Client-side routing support (React Router, Vue Router, etc.)
+# All non-file requests are redirected to index.html
+# ------------------------------------------------------------------------------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
   
-  # Don't rewrite if it's a real file or directory
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
+  # Exclude API requests from SPA rewrite (backend handles these)
+  RewriteCond %{REQUEST_URI} ^/api/ [NC]
+  RewriteRule ^ - [L]
   
-  # Rewrite everything else to index.html for React Router SPA
+  # Exclude uploads directory from SPA rewrite
+  RewriteCond %{REQUEST_URI} ^/uploads/ [NC]
+  RewriteRule ^ - [L]
+  
+  # Exclude pdfs directory from SPA rewrite
+  RewriteCond %{REQUEST_URI} ^/pdfs/ [NC]
+  RewriteRule ^ - [L]
+  
+  # If the requested file exists, serve it directly
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+  
+  # Otherwise, serve index.html (SPA entry point)
   RewriteRule ^ index.html [QSA,L]
 </IfModule>
+
+# ------------------------------------------------------------------------------
+# ERROR PAGES - Optional: customize error pages
+# ------------------------------------------------------------------------------
+# ErrorDocument 404 /index.html
+# ErrorDocument 500 /index.html
