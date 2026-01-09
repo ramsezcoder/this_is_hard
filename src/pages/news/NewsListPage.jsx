@@ -83,7 +83,7 @@ const NewsListPage = () => {
   const [error, setError] = useState(null);
   const fetchTimer = useRef(null);
 
-  const canonicalUrl = `${SITE_INFO.url}news?category=${category}&page=${page}`;
+  const canonicalUrl = `${SITE_INFO.url}articles?category=${category}&page=${page}`;
   const breadcrumbJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -94,8 +94,9 @@ const NewsListPage = () => {
   };
 
   const handleReadMore = (slug) => {
-    console.log('news_viewed', slug);
-    navigate(`/news/${slug}`);
+    console.log('article_viewed', slug);
+    // PHASE 8: Consolidated to /articles (single source of truth)
+    navigate(`/articles/${slug}`);
   };
 
   const updateSearchParams = (cat, currentPage) => {

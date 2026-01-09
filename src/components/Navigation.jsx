@@ -80,7 +80,7 @@ const Navigation = ({ onRegisterClick }) => {
   };
   const menuItems = [
     { label: 'Home', href: 'hero' },
-    { label: 'News', href: '/news' },
+    { label: 'Articles', href: '/articles' },
     { 
       label: 'Profile', 
       href: '#',

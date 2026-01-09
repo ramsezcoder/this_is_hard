@@ -33,7 +33,8 @@ const NewsSection = () => {
 
   const handleReadMore = (article) => {
     const slug = article.seo?.slug || article.slug || `article-${article.id}`;
-    window.location.href = `/news/${slug}`;
+    // PHASE 8: Consolidated to /articles (single source of truth)
+    window.location.href = `/articles/${slug}`;
   };
 
   return (
@@ -145,7 +146,7 @@ const NewsSection = () => {
         
         <div className="text-center mt-6 md:mt-10">
           <button 
-            onClick={() => window.location.href = '/news'}
+            onClick={() => window.location.href = '/articles'}
             className="text-gray-500 hover:text-[#5D9CEC] font-medium text-xs md:text-sm border-b border-gray-300 hover:border-[#5D9CEC] pb-1 transition-all"
           >
             Lihat Semua Berita

@@ -61,7 +61,7 @@ const ArticleDetail = ({ articleId, slugParam, onBack }) => {
   }, [error, toast]);
 
   const baseSlug = article?.seo?.slug || article?.slug || resolvedSlug || `article-${articleId || article?.id || 'detail'}`;
-  const articleUrl = `${SITE_INFO.url}news/${baseSlug}`;
+  const articleUrl = `${SITE_INFO.url}articles/${baseSlug}`;
   const shareUrls = getShareUrls(articleUrl, article?.title || 'Berita SMP Muhammadiyah 35 Jakarta');
   const articleImage = article?.featuredImage || SITE_INFO.image;
   const computedTitle = article ? `${article.title} | SMP Muhammadiyah 35 Jakarta` : 'Berita | SMP Muhammadiyah 35 Jakarta';
@@ -139,7 +139,7 @@ const ArticleDetail = ({ articleId, slugParam, onBack }) => {
         </Helmet>
         <div className="container mx-auto px-4 max-w-3xl text-center text-red-500">
           <p className="mb-4">{error || 'Artikel tidak dapat dimuat'}</p>
-          <button onClick={() => navigate('/news')} className="text-[#5D9CEC] underline">Kembali ke berita</button>
+          <button onClick={() => navigate('/articles')} className="text-[#5D9CEC] underline">Kembali ke articles</button>
         </div>
       </div>
     );
@@ -185,7 +185,8 @@ const ArticleDetail = ({ articleId, slugParam, onBack }) => {
       onBack();
       return;
     }
-    navigate('/news');
+    // PHASE 8: Consolidated to /articles (single source of truth)
+    navigate('/articles');
   };
 
   return (
@@ -230,12 +231,12 @@ const ArticleDetail = ({ articleId, slugParam, onBack }) => {
         <div className="text-sm text-gray-500 flex items-center gap-2">
           <button className="hover:text-[#5D9CEC]" onClick={() => navigate('/')}>Home</button>
           <span className="text-gray-400">›</span>
-          <button className="hover:text-[#5D9CEC]" onClick={() => navigate('/news')}>Kanal Berita</button>
+          <button className="hover:text-[#5D9CEC]" onClick={() => navigate('/articles')}>Kanal Articles</button>
           <span className="text-gray-400">›</span>
           <span className="text-gray-700 line-clamp-1 max-w-xs md:max-w-sm">{article.title}</span>
         </div>
         <Button variant="ghost" onClick={handleBack} className="gap-2 text-gray-500 hover:text-[#5D9CEC]">
-          <ArrowLeft size={18} /> Back to News
+          <ArrowLeft size={18} /> Back to Articles
         </Button>
       </div>
 

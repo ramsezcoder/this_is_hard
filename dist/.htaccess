@@ -3,10 +3,19 @@
 # This file is automatically copied to dist/ during `npm run build`
 # ==============================================================================
 
-# ------------------------------------------------------------------------------
-# MIME TYPE ENFORCEMENT - Fixes "text/plain" module loading errors
-# Critical for ES modules to load correctly on Apache
-# ------------------------------------------------------------------------------
+# PHASE 9: Permanent redirects for legacy /news routes (301)
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{REQUEST_URI} !^/api/ [NC]
+  RewriteRule ^news/(.*)$ /articles/$1 [R=301,L]
+  RewriteRule ^news/?$ /articles [R=301,L]
+</IfModule>
+
+# ==============================================================================
+# Continue with original configuration below
+# ==============================================================================
+
+# Existing MIME Type configuration...
 <IfModule mod_mime.c>
   # JavaScript ES Modules - MUST be application/javascript
   AddType application/javascript js mjs

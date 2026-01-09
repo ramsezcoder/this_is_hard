@@ -145,8 +145,9 @@ const LegacyArticleRedirect = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (slug) navigate(`/news/${slug}`, { replace: true });
-    else navigate('/news', { replace: true });
+    // PHASE 8: Consolidated /news → /articles (single source of truth)
+    if (slug) navigate(`/articles/${slug}`, { replace: true });
+    else navigate('/articles', { replace: true });
   }, [slug, navigate]);
 
   return null;
@@ -170,10 +171,13 @@ function App() {
       <Route path="/admin" element={<AdminPage />} />
       <Route element={<MainLayout />}>
         <Route index element={<HomePage />} />
-        <Route path="news" element={<NewsListPage />} />
-        <Route path="news/:slug" element={<ArticleDetailRoute />} />
+        {/* PHASE 8: Consolidated routing - /articles is single source of truth */}
+        <Route path="articles" element={<NewsListPage />} />
+        <Route path="articles/:slug" element={<ArticleDetailRoute />} />
+        {/* Legacy redirects to /articles */}
+        <Route path="news" element={<Navigate to="/articles" replace />} />
+        <Route path="news/:slug" element={<LegacyArticleRedirect />} />
         <Route path="preview/article/:id" element={<PreviewArticleRoute />} />
-        <Route path="article/:slug" element={<LegacyArticleRedirect />} />
         <Route path="profile/staff" element={<StaffPage />} />
         <Route path="profile/vision-mission" element={<VisionMissionPage />} />
         <Route path="profile/history" element={<HistoryPage />} />

@@ -18,7 +18,8 @@ export async function fetchNews(category, opts = {}) {
     const timeoutId = setTimeout(() => controller.abort(), timeout);
 
     const params = new URLSearchParams({ page: String(page), limit: String(limit) });
-    const response = await fetch(`/api/news/list.php?${params.toString()}`, {
+    // PHASE 8: Consolidated to /api/articles/* (single source of truth)
+    const response = await fetch(`/api/articles/list.php?${params.toString()}`, {
       signal: controller.signal
     });
 
@@ -47,7 +48,8 @@ export async function fetchArticle(slug, timeout = 3000) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), timeout);
     
-    const response = await fetch(`/api/news/detail.php?slug=${encodeURIComponent(slug)}`, {
+    // PHASE 8: Consolidated to /api/articles/* (single source of truth)
+    const response = await fetch(`/api/articles/detail.php?slug=${encodeURIComponent(slug)}`, {
       signal: controller.signal
     });
     
